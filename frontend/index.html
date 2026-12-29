@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LCT Hub — Library Credits (LCT)</title>
+  <meta
+    name="description"
+    content="LCT Hub — Fixed-supply ERC-20 Library Credits (LCT) platform powered by MetaMask, Hardhat Local, and ethers.js 6.13.5."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310B981'/%3E%3Cstop offset='100%25' stop-color='%236366F1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='10' fill='url(%23g)'/%3E%3Cpath d='M11 10h4v12h10v4H11V10z' fill='%23ffffff'/%3E%3Ccircle cx='23' cy='14' r='3' fill='%23ffffff' fill-opacity='0.9'/%3E%3C/svg%3E"
+  />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("lct-theme");
+        var theme = saved === "dark" || saved === "light" ? saved : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="LCT Hub home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 4.5h3.6v11.9H19V20H5V4.5z" fill="currentColor" />
+            <circle cx="16.5" cy="8.2" r="2.7" fill="currentColor" fill-opacity="0.92" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">LCT Hub</span>
+          <span class="badge-token">LCT</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <!-- Live Network Pill -->
+        <div class="network-control">
+          <button
+            type="button"
+            id="networkPill"
+            class="network-pill network-neutral"
+            title="Active blockchain network"
+          >
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="networkPillLabel">Not Connected</span>
+          </button>
+          <button
+            type="button"
+            id="headerSwitchBtn"
+            class="btn btn-sm btn-warning hidden"
+          >
+            Switch Network
+          </button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="icon-btn theme-toggle"
+          aria-label="Toggle dark mode"
+          title="Switch light / dark theme"
+        >
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Wallet Action Group -->
+        <div id="walletDisconnectedGroup" class="wallet-group">
+          <button type="button" id="connectWalletBtn" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"></path>
+            </svg>
+            <span>Connect MetaMask</span>
+          </button>
+        </div>
+
+        <div id="walletConnectedGroup" class="wallet-connected hidden">
+          <div class="wallet-chip">
+            <span class="wallet-chip-dot" aria-hidden="true"></span>
+            <span id="connectedAddressShort" class="mono">0x0000…0000</span>
+            <button
+              type="button"
+              id="copyConnectedBtn"
+              class="chip-icon-btn"
+              aria-label="Copy connected wallet address"
+              title="Copy address"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+          </div>
+          <button
+            type="button"
+            id="disconnectWalletBtn"
+            class="btn btn-sm btn-ghost"
+            title="Disconnect wallet view and reset session state"
+          >
+            Disconnect
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container main-content">
+    <!-- Hero Intro Row -->
+    <section class="page-intro">
+      <div class="intro-copy">
+        <div class="intro-eyebrow">
+          <span class="pill-soft pill-emerald">ERC-20 · Fixed Supply</span>
+          <span class="pill-soft pill-indigo">MetaMask Enabled</span>
+        </div>
+        <h1>LCT Hub</h1>
+        <p class="intro-subtitle">
+          Issue reading rewards, track live Library Credits (LCT) balances, delegate assistant allowances, and audit on-chain transfers directly through MetaMask.
+        </p>
+      </div>
+      <div class="intro-status">
+        <button type="button" id="globalRefreshBtn" class="btn btn-secondary">
+          <svg id="globalRefreshIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+          <span>Refresh Chain State</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Contextual Status Banners -->
+    <div class="banners-stack" id="bannersStack" aria-live="polite">
+      <div id="bannerEthersMissing" class="banner banner-rose hidden">
+        <div class="banner-body">
+          <svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <div>
+            <strong>ethers.js 6.13.5 could not be loaded.</strong>
+            <p>Check your internet connection or allow access to cdn.jsdelivr.net, then reload the page.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="bannerNoMetaMask" class="banner banner-amber hidden">
+        <div class="banner-body">
+          <svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <div>
+            <strong>MetaMask not detected in this browser.</strong>
+            <p>Install the MetaMask extension to connect a real wallet and sign LCT transactions.</p>
+          </div>
+        </div>
+        <div class="banner-actions">
+          <a class="btn btn-sm btn-primary" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer">Get MetaMask</a>
+        </div>
+      </div>
+
+      <div id="bannerWrongNetwork" class="banner banner-rose hidden">
+        <div class="banner-body">
+          <svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+          <div>
+            <strong id="wrongNetworkTitle">Unsupported network detected.</strong>
+            <p>Switch MetaMask to Ethereum Sepolia (11155111) or Hardhat Local (31337) to interact with LCT Hub.</p>
+          </div>
+        </div>
+        <div class="banner-actions">
+          <button type="button" id="switchSepoliaBtn" class="btn btn-sm btn-primary">Switch to Sepolia</button>
+          <button type="button" id="switchHardhatBtn" class="btn btn-sm btn-secondary">Switch to Hardhat Local</button>
+        </div>
+      </div>
+
+      <div id="bannerContractIssue" class="banner banner-amber hidden">
+        <div class="banner-body">
+          <svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <div>
+            <strong id="contractIssueTitle">Contract not found on the active network.</strong>
+            <p id="contractIssueDetail">Deploy LibraryCreditToken and refresh contract-config.js, then reload this page.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-Card Hero KPI Dashboard Strip -->
+    <section class="kpi-grid" aria-label="Contract metrics">
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Token Info</span>
+          <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 12h6M12 9v6"></path></svg>
+          </span>
+        </div>
+        <div id="kpiTokenInfo" class="kpi-value">Library Credits · LCT</div>
+        <div id="kpiTokenMeta" class="kpi-sub">18 decimals · Standard ERC-20</div>
+      </article>
+
+      <article class="kpi-card kpi-card-accent">
+        <div class="kpi-head">
+          <span class="kpi-label">Connected Balance</span>
+          <button
+            type="button"
+            id="refreshBalanceBtn"
+            class="kpi-action-btn"
+            aria-label="Refresh connected balance"
+            title="Refresh live balance"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="kpiConnectedBalance" class="kpi-value kpi-value-lg mono tabular">— LCT</div>
+        <div id="kpiConnectedMeta" class="kpi-sub">Connect MetaMask to read balance</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Fixed Total Supply</span>
+          <span class="kpi-icon kpi-icon-indigo" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </span>
+        </div>
+        <div id="kpiTotalSupply" class="kpi-value mono tabular">— LCT</div>
+        <div class="kpi-sub">Minted once · No mint / burn</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Active Contract</span>
+          <span class="kpi-icon kpi-icon-cyan" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          </span>
+        </div>
+        <div class="kpi-contract-row">
+          <span id="kpiContractAddress" class="kpi-value mono">Not configured</span>
+          <button
+            type="button"
+            id="copyContractBtn"
+            class="chip-icon-btn hidden"
+            aria-label="Copy contract address"
+            title="Copy contract address"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="kpiContractMeta" class="kpi-sub">
+          <span id="kpiContractNetworkText">Select Sepolia or Hardhat Local</span>
+          <a
+            id="kpiContractExplorerLink"
+            class="inline-link hidden"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Etherscan ↗
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Full-Width Primary 4-Tab Navigation Menu -->
+    <nav class="tabs-bar" aria-label="Main dashboard menu">
+      <div class="tabs-list" role="tablist">
+        <button
+          type="button"
+          class="tab-btn tab-emerald active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tab-rewards"
+          id="tabBtn-rewards"
+          data-tab="rewards"
+        >
+          <span class="tab-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
+          </span>
+          <span class="tab-text">
+            <span class="tab-title">Reading Rewards</span>
+            <span class="tab-subtitle">Issue challenge awards</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="tab-btn tab-indigo"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-balance"
+          id="tabBtn-balance"
+          data-tab="balance"
+        >
+          <span class="tab-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </span>
+          <span class="tab-text">
+            <span class="tab-title">Credit Balance</span>
+            <span class="tab-subtitle">Send &amp; lookup LCT</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="tab-btn tab-cyan"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-authorization"
+          id="tabBtn-authorization"
+          data-tab="authorization"
+        >
+          <span class="tab-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+          </span>
+          <span class="tab-text">
+            <span class="tab-title">Assistant Authorization</span>
+            <span class="tab-subtitle">Allowances &amp; delegation</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="tab-btn tab-amber"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-ledger"
+          id="tabBtn-ledger"
+          data-tab="ledger"
+        >
+          <span class="tab-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          </span>
+          <span class="tab-text">
+            <span class="tab-title-row">
+              <span class="tab-title">Transaction Ledger</span>
+              <span id="ledgerCountBadge" class="tab-count">0</span>
+            </span>
+            <span class="tab-subtitle">Live on-chain events</span>
+          </span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Tab 1: Reading Rewards -->
+    <section
+      id="tab-rewards"
+      class="tab-panel active"
+      role="tabpanel"
+      aria-labelledby="tabBtn-rewards"
+    >
+      <div class="section-header-row">
+        <div>
+          <h2>Reading Rewards</h2>
+          <p class="section-desc">Select a reading challenge to pre-fill a standard ERC-20 transfer reward.</p>
+        </div>
+      </div>
+
+      <div class="rewards-layout">
+        <div class="challenge-grid" id="challengeGrid">
+          <!-- Populated cleanly via JS -->
+        </div>
+
+        <article class="card award-panel">
+          <div class="card-header">
+            <div>
+              <h3>Librarian Award Panel</h3>
+              <p class="card-subtitle">Preview and confirm a real <code>transfer()</code> award from your connected wallet.</p>
+            </div>
+            <span class="pill-soft pill-emerald">Standard Transfer</span>
+          </div>
+
+          <form id="awardForm" class="form-stack" novalidate>
+            <div class="form-field">
+              <label for="awardChallengeSelect">Reading Challenge</label>
+              <select id="awardChallengeSelect" class="input">
+                <!-- Populated via JS -->
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="awardRecipientInput">Reader Wallet Address</label>
+              <input
+                type="text"
+                id="awardRecipientInput"
+                class="input mono"
+                placeholder="0x..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span id="awardRecipientError" class="field-error hidden"></span>
+            </div>
+
+            <div class="form-field">
+              <div class="label-row">
+                <label for="awardAmountInput">Proposed Award Amount (LCT)</label>
+                <span id="awardBalanceHint" class="label-meta mono tabular">Available: — LCT</span>
+              </div>
+              <div class="input-with-suffix">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="awardAmountInput"
+                  class="input mono tabular"
+                  placeholder="10"
+                  autocomplete="off"
+                />
+                <span class="input-suffix">LCT</span>
+              </div>
+              <span id="awardAmountError" class="field-error hidden"></span>
+            </div>
+
+            <button type="submit" id="previewAwardBtn" class="btn btn-primary btn-block">
+              <span>Preview Award</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tab 2: Credit Balance -->
+    <section
+      id="tab-balance"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tabBtn-balance"
+      hidden
+    >
+      <div class="section-header-row">
+        <div>
+          <h2>Credit Balance</h2>
+          <p class="section-desc">Send LCT tokens to another wallet or inspect live on-chain balances for any Ethereum address.</p>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Send LCT Card -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>Send LCT</h3>
+              <p class="card-subtitle">Executes ERC-20 <code>transfer(to, amount)</code> via MetaMask.</p>
+            </div>
+            <span class="pill-soft pill-indigo">Direct Transfer</span>
+          </div>
+
+          <form id="sendForm" class="form-stack" novalidate>
+            <div class="form-field">
+              <label for="sendRecipientInput">Recipient Address</label>
+              <input
+                type="text"
+                id="sendRecipientInput"
+                class="input mono"
+                placeholder="0x..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span id="sendRecipientError" class="field-error hidden"></span>
+            </div>
+
+            <div class="form-field">
+              <div class="label-row">
+                <label for="sendAmountInput">Amount (LCT)</label>
+                <span id="sendBalanceHint" class="label-meta mono tabular">Available: — LCT</span>
+              </div>
+              <div class="input-with-suffix">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="sendAmountInput"
+                  class="input mono tabular"
+                  placeholder="100"
+                  autocomplete="off"
+                />
+                <span class="input-suffix">LCT</span>
+              </div>
+              <div class="quick-amounts" role="group" aria-label="Quick balance percentages">
+                <button type="button" class="quick-pill" data-pct="25">25%</button>
+                <button type="button" class="quick-pill" data-pct="50">50%</button>
+                <button type="button" class="quick-pill" data-pct="75">75%</button>
+                <button type="button" class="quick-pill" data-pct="100">Max</button>
+              </div>
+              <span id="sendAmountError" class="field-error hidden"></span>
+              <span id="sendAmountWarning" class="field-warning hidden"></span>
+            </div>
+
+            <button type="submit" id="sendSubmitBtn" class="btn btn-primary btn-block tx-submit-btn">
+              <span class="btn-spinner hidden" aria-hidden="true"></span>
+              <span class="btn-label">Send LCT</span>
+            </button>
+          </form>
+        </article>
+
+        <!-- Wallet Balance Lookup Card -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>Wallet Balance Lookup</h3>
+              <p class="card-subtitle">Reads live <code>balanceOf(address)</code> directly from the contract.</p>
+            </div>
+            <span class="pill-soft pill-cyan">Read-Only</span>
+          </div>
+
+          <form id="lookupForm" class="form-stack" novalidate>
+            <div class="form-field">
+              <div class="label-row">
+                <label for="lookupAddressInput">Ethereum Address</label>
+                <button type="button" id="fillMyLookupBtn" class="text-action-btn">Fill My Address</button>
+              </div>
+              <input
+                type="text"
+                id="lookupAddressInput"
+                class="input mono"
+                placeholder="0x..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span id="lookupAddressError" class="field-error hidden"></span>
+            </div>
+
+            <button type="submit" id="lookupSubmitBtn" class="btn btn-secondary btn-block">
+              <span>Check On-Chain Balance</span>
+            </button>
+          </form>
+
+          <div id="lookupResultBox" class="result-panel hidden" aria-live="polite">
+            <div class="result-row">
+              <span class="result-label">Account</span>
+              <span id="lookupResultAddress" class="mono result-val-sm">0x...</span>
+            </div>
+            <div class="result-balance">
+              <span id="lookupResultBalance" class="mono tabular">0</span>
+              <span class="result-unit">LCT</span>
+            </div>
+            <div class="result-meta-grid">
+              <div class="meta-cell">
+                <span class="meta-cell-label">Share of Supply</span>
+                <span id="lookupResultShare" class="mono tabular">0%</span>
+              </div>
+              <div class="meta-cell">
+                <span class="meta-cell-label">Raw Base Units (18 dec)</span>
+                <span id="lookupResultRaw" class="mono tabular truncate-text" title="">0</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tab 3: Assistant Authorization -->
+    <section
+      id="tab-authorization"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tabBtn-authorization"
+      hidden
+    >
+      <div class="section-header-row">
+        <div>
+          <h2>Assistant Authorization</h2>
+          <p class="section-desc">Grant, inspect, revoke, and exercise delegated ERC-20 spending allowances using <code>approve()</code> and <code>transferFrom()</code>.</p>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Grant or Revoke Allowance -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>Grant or Revoke Allowance</h3>
+              <p class="card-subtitle">Reader authorizes an assistant wallet via <code>approve(spender, amount)</code>.</p>
+            </div>
+            <span class="pill-soft pill-indigo">Owner Action</span>
+          </div>
+
+          <form id="approveForm" class="form-stack" novalidate>
+            <div class="form-field">
+              <label for="approveSpenderInput">Assistant (Spender) Address</label>
+              <input
+                type="text"
+                id="approveSpenderInput"
+                class="input mono"
+                placeholder="0x..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span id="approveSpenderError" class="field-error hidden"></span>
+            </div>
+
+            <div class="inline-metric-box">
+              <span class="inline-metric-label">Current Allowance (You → Assistant)</span>
+              <span id="approveCurrentAllowance" class="mono tabular inline-metric-val">— LCT</span>
+            </div>
+
+            <div class="form-field">
+              <label for="approveAmountInput">Spending Limit (LCT)</label>
+              <div class="input-with-suffix">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="approveAmountInput"
+                  class="input mono tabular"
+                  placeholder="50"
+                  autocomplete="off"
+                />
+                <span class="input-suffix">LCT</span>
+              </div>
+              <span id="approveAmountError" class="field-error hidden"></span>
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" id="approveSubmitBtn" class="btn btn-primary tx-submit-btn">
+                <span class="btn-spinner hidden" aria-hidden="true"></span>
+                <span class="btn-label">Approve Allowance</span>
+              </button>
+              <button type="button" id="revokeAllowanceBtn" class="btn btn-danger-outline tx-submit-btn">
+                <span class="btn-spinner hidden" aria-hidden="true"></span>
+                <span class="btn-label">Revoke Allowance (Set to 0)</span>
+              </button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Allowance Inspector -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>Allowance Inspector</h3>
+              <p class="card-subtitle">Query live remaining <code>allowance(owner, spender)</code> on-chain.</p>
+            </div>
+            <span class="pill-soft pill-cyan">Read-Only</span>
+          </div>
+
+          <form id="inspectAllowanceForm" class="form-stack" novalidate>
+            <div class="form-field">
+              <div class="label-row">
+                <label for="inspectOwnerInput">Owner Address</label>
+                <button type="button" id="fillInspectOwnerBtn" class="text-action-btn">Use My Address</button>
+              </div>
+              <input
+                type="text"
+                id="inspectOwnerInput"
+                class="input mono"
+                placeholder="0x..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span id="inspectOwnerError" class="field-error hidden"></span>
+            </div>
+
+            <div class="form-field">
+              <div class="label-row">
+                <label for="inspectSpenderInput">Spender (Assistant) Address</label>
+                <button type="button" id="fillInspectSpenderBtn" class="text-action-btn">Use My Address</button>
+              </div>
+              <input
+                type="text"
+                id="inspectSpenderInput"
+                class="input mono"
+                placeholder="0x..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span id="inspectSpenderError" class="field-error hidden"></span>
+            </div>
+
+            <button type="submit" id="inspectAllowanceBtn" class="btn btn-secondary btn-block">
+              <span>Inspect On-Chain Allowance</span>
+            </button>
+          </form>
+
+          <div id="inspectResultBox" class="result-panel hidden" aria-live="polite">
+            <div class="result-row">
+              <span class="result-label">Authorization Status</span>
+              <span id="inspectStatusBadge" class="badge-status badge-confirmed">Active</span>
+            </div>
+            <div class="result-balance">
+              <span id="inspectAllowanceVal" class="mono tabular">0</span>
+              <span class="result-unit">LCT</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Pair</span>
+              <span id="inspectPairSummary" class="mono result-val-sm">0x… → 0x…</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Delegated Transfer Card -->
+      <article class="card card-spaced">
+        <div class="card-header">
+          <div>
+            <h3>Delegated Transfer (<code>transferFrom</code>)</h3>
+            <p class="card-subtitle">Authorized library assistant transfers credits from Owner to Recipient within the granted allowance.</p>
+          </div>
+          <span class="pill-soft pill-emerald">Assistant Action</span>
+        </div>
+
+        <form id="delegatedForm" class="delegated-grid" novalidate>
+          <div class="form-field">
+            <label for="delegatedOwnerInput">Owner Address (From)</label>
+            <input
+              type="text"
+              id="delegatedOwnerInput"
+              class="input mono"
+              placeholder="0x..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span id="delegatedOwnerError" class="field-error hidden"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="delegatedRecipientInput">Recipient Address (To)</label>
+            <input
+              type="text"
+              id="delegatedRecipientInput"
+              class="input mono"
+              placeholder="0x..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span id="delegatedRecipientError" class="field-error hidden"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="delegatedAmountInput">Amount (LCT)</label>
+            <div class="input-with-suffix">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="delegatedAmountInput"
+                class="input mono tabular"
+                placeholder="30"
+                autocomplete="off"
+              />
+              <span class="input-suffix">LCT</span>
+            </div>
+            <span id="delegatedAmountError" class="field-error hidden"></span>
+            <span id="delegatedAmountWarning" class="field-warning hidden"></span>
+          </div>
+
+          <div class="delegated-footer">
+            <div class="live-allowance-strip">
+              <div class="live-allowance-item">
+                <span class="inline-metric-label">Your Remaining Allowance (Owner → Connected Wallet)</span>
+                <span id="delegatedLiveAllowance" class="mono tabular inline-metric-val">— LCT</span>
+              </div>
+              <div class="live-allowance-item">
+                <span class="inline-metric-label">Owner LCT Balance</span>
+                <span id="delegatedOwnerBalance" class="mono tabular inline-metric-val">— LCT</span>
+              </div>
+            </div>
+            <button type="submit" id="delegatedSubmitBtn" class="btn btn-primary tx-submit-btn">
+              <span class="btn-spinner hidden" aria-hidden="true"></span>
+              <span class="btn-label">Execute Delegated Transfer</span>
+            </button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <!-- Tab 4: Transaction Ledger -->
+    <section
+      id="tab-ledger"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tabBtn-ledger"
+      hidden
+    >
+      <div class="section-header-row">
+        <div>
+          <h2>Transaction Ledger</h2>
+          <p class="section-desc">Live on-chain <code>Transfer</code> and <code>Approval</code> activity synced directly from the contract.</p>
+        </div>
+        <button type="button" id="refreshLedgerBtn" class="btn btn-secondary btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+          <span>Reload Events</span>
+        </button>
+      </div>
+
+      <article class="card ledger-card">
+        <div class="ledger-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input
+              type="search"
+              id="ledgerSearchInput"
+              class="input input-search"
+              placeholder="Filter by address, tx hash, or challenge label…"
+            />
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="Filter transactions by category">
+            <button type="button" class="filter-pill active" data-filter="All">All</button>
+            <button type="button" class="filter-pill" data-filter="Reward">Reward</button>
+            <button type="button" class="filter-pill" data-filter="Transfer">Transfer</button>
+            <button type="button" class="filter-pill" data-filter="Approval">Approval</button>
+            <button type="button" class="filter-pill" data-filter="Delegated">Delegated</button>
+            <button type="button" class="filter-pill" data-filter="Revoke">Revoke</button>
+            <button type="button" class="filter-pill" data-filter="Rejected">Rejected</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>From</th>
+                <th>To / Spender</th>
+                <th class="num-col">Amount (LCT)</th>
+                <th>Status</th>
+                <th>Tx Hash</th>
+                <th class="num-col">Block #</th>
+                <th class="num-col">Gas Used / Fee</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="ledgerEmptyState" class="empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          </div>
+          <h4 id="ledgerEmptyTitle">No matching transactions yet</h4>
+          <p id="ledgerEmptyDesc">Connect to a deployed network or adjust your search and filter pills.</p>
+        </div>
+
+        <div class="ledger-footer">
+          <span id="ledgerFooterMeta" class="ledger-meta-text">Showing 0 entries</span>
+          <span class="ledger-meta-text">Synced live via ethers.js</span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Minimal Clean Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-disclaimer">
+        LCT Hub — Library Credits (LCT) fixed-supply ERC-20 platform powered by Hardhat Local and MetaMask.
+      </p>
+      <div class="footer-badges">
+        <span class="footer-chip mono">Solidity 0.8.20</span>
+        <span class="footer-chip mono">OpenZeppelin 5.2.0</span>
+        <span class="footer-chip mono">ethers.js 6.13.5</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Award Confirmation Modal -->
+  <div
+    id="awardModalBackdrop"
+    class="modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="awardModalTitle"
+  >
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="pill-soft pill-emerald">Confirm Reading Reward</span>
+          <h3 id="awardModalTitle">Review On-Chain Transfer</h3>
+        </div>
+        <button type="button" id="awardModalCloseBtn" class="icon-btn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="modal-summary">
+        <div class="summary-row">
+          <span class="summary-label">Challenge</span>
+          <span id="modalChallengeLabel" class="summary-value">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Award Amount</span>
+          <span id="modalAwardAmount" class="summary-value summary-amount mono tabular">— LCT</span>
+        </div>
+        <div class="summary-row summary-row-stack">
+          <span class="summary-label">Recipient Address</span>
+          <span id="modalRecipientAddr" class="summary-mono mono">—</span>
+        </div>
+        <div class="summary-row summary-row-stack">
+          <span class="summary-label">Connected Sender</span>
+          <span id="modalSenderAddr" class="summary-mono mono">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Network</span>
+          <span id="modalNetworkLabel" class="summary-value">—</span>
+        </div>
+      </div>
+
+      <p class="modal-note">
+        Confirming opens MetaMask to sign and broadcast a standard ERC-20 <code>transfer()</code> transaction. Cancel to close without submitting.
+      </p>
+
+      <div class="modal-actions">
+        <button type="button" id="modalCancelBtn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="modalConfirmBtn" class="btn btn-primary tx-submit-btn">
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+          <span class="btn-label">Confirm &amp; Send via MetaMask</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js" crossorigin="anonymous"></script>
+  <script src="./config/contract-config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

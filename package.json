@@ -1,0 +1,30 @@
+{
+  "name": "lct-hub",
+  "version": "1.0.0",
+  "description": "LCT Hub — Library Credits (LCT) fixed-supply ERC-20 Web3 platform on Hardhat Local",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "node": "hardhat node",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "export-config": "node scripts/export-config.js",
+    "serve": "npx --yes serve@14.2.4 frontend -l 3000"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.2.0"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "2.0.8",
+    "@nomicfoundation/hardhat-ethers": "3.0.8",
+    "@nomicfoundation/hardhat-ignition-ethers": "0.15.10",
+    "@nomicfoundation/hardhat-toolbox": "5.0.0",
+    "dotenv": "16.4.7",
+    "ethers": "6.13.5",
+    "hardhat": "2.26.3"
+  }
+}
